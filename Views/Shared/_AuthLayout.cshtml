@@ -1,0 +1,37 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>@ViewData["Title"] · NekoAPI</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐱</text></svg>"/>
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true"/>
+</head>
+<body class="auth-body">
+<div class="auth-wrap">
+    <div class="auth-side">
+        <div class="brand brand-lg">
+            <span class="logo">🐱</span>
+            <div>
+                <div class="brand-name">NekoAPI</div>
+                <div class="brand-sub">AI API Gateway</div>
+            </div>
+        </div>
+        <h2>Один ключ<br/>ко всем моделям</h2>
+        <ul class="auth-points">
+            <li>Единый OpenAI-совместимый API</li>
+            <li>Оплата по факту: платите за токены</li>
+            <li>Журнал запросов и лимиты на ключ</li>
+        </ul>
+        <code class="auth-snippet">export OPENAI_BASE_URL=https://api.neko.dev/v1<br/>export OPENAI_API_KEY=sk-neko-...</code>
+    </div>
+    <div class="auth-card">
+        @RenderBody()
+    </div>
+</div>
+<script src="~/js/ui.js" asp-append-version="true"></script>
+</body>
+</html>

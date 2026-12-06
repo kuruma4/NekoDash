@@ -1,0 +1,12 @@
+bin/
+obj/
+App_Data/
+.vs/
+*.user
+/publish-check/
+.env
+.env.*
+*.pfx
+*.p12
+*.pem
+

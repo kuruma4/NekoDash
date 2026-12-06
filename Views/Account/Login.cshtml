@@ -1,0 +1,63 @@
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Вход";
+}
+<h1 class="card-title">С возвращением</h1>
+<p class="muted">Войдите, чтобы открыть панель управления</p>
+
+<form id="loginForm" class="form" novalidate>
+    <label class="field">
+        <span>E-mail</span>
+        <input type="email" name="email" id="email" autocomplete="username" placeholder="you@example.com" required/>
+    </label>
+    <label class="field">
+        <span>Пароль</span>
+        <input type="password" name="password" id="password" autocomplete="current-password" placeholder="••••••••" required/>
+    </label>
+
+    <div class="form-error" id="formError" hidden></div>
+
+    <button type="submit" class="btn btn-primary btn-block" id="submitBtn">Войти</button>
+</form>
+
+<button class="btn btn-ghost btn-block" id="fillDemo" type="button">Заполнить демо-доступ</button>
+
+<p class="auth-alt">Нет аккаунта? <a href="/Account/Register">Создать</a></p>
+
+<script>
+    const form = document.getElementById('loginForm');
+    const err = document.getElementById('formError');
+    const btn = document.getElementById('submitBtn');
+
+    document.getElementById('fillDemo').addEventListener('click', () => {
+        document.getElementById('email').value = 'demo@neko.ru';
+        document.getElementById('password').value = 'demo1234';
+    });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        err.hidden = true;
+        btn.disabled = true;
+        btn.textContent = 'Входим…';
+
+        try {
+            const res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Api-Request': '1' },
+                body: JSON.stringify({
+                    email: document.getElementById('email').value,
+                    password: document.getElementById('password').value
+                })
+            });
+
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || 'Ошибка входа');
+            location.href = data.redirect || '/';
+        } catch (ex) {
+            err.textContent = ex.message;
+            err.hidden = false;
+            btn.disabled = false;
+            btn.textContent = 'Войти';
+        }
+    });
+</script>

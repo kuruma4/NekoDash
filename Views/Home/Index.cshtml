@@ -1,0 +1,219 @@
+@{
+    ViewData["Title"] = "Дашборд";
+}
+
+<!-- ================= ОБЗОР ================= -->
+<section class="tab-panel active" id="tab-overview">
+    <div class="cards" id="statCards">
+        <div class="card stat" data-skeleton="1">
+            <div class="stat-label">Баланс</div>
+            <div class="stat-value" id="sBalance">—</div>
+            <div class="stat-sub"><span id="sMemberSince"></span></div>
+        </div>
+        <div class="card stat" data-skeleton="1">
+            <div class="stat-label">Расход за 7 дней</div>
+            <div class="stat-value" id="sSpent7">—</div>
+            <div class="stat-sub" id="sSpentDelta"></div>
+        </div>
+        <div class="card stat" data-skeleton="1">
+            <div class="stat-label">Запросов за 7 дней</div>
+            <div class="stat-value" id="sReq7">—</div>
+            <div class="stat-sub" id="sReqDelta"></div>
+        </div>
+        <div class="card stat" data-skeleton="1">
+            <div class="stat-label">Успешность / отклик</div>
+            <div class="stat-value" id="sSuccess">—</div>
+            <div class="stat-sub" id="sLatency"></div>
+        </div>
+    </div>
+
+    <div class="card chart-card">
+        <div class="card-head">
+            <div>
+                <h2>Расход и запросы</h2>
+                <p class="muted" id="chartHint">За последние 14 дней</p>
+            </div>
+            <div class="segmented" id="rangeSwitch">
+                <button data-days="7">7д</button>
+                <button data-days="14" class="active">14д</button>
+                <button data-days="30">30д</button>
+            </div>
+        </div>
+        <div class="chart-legend">
+            <span class="lg"><i class="sw sw-bar"></i>запросы</span>
+            <span class="lg"><i class="sw sw-line"></i>расход, ₽</span>
+        </div>
+        <div class="chart-wrap" id="chart"></div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-head">
+                <h2>Топ моделей</h2>
+                <span class="muted small" id="modelsHint">14 дней</span>
+            </div>
+            <div class="bars" id="modelBars"><div class="empty">Загрузка…</div></div>
+        </div>
+
+        <div class="card">
+            <div class="card-head">
+                <h2>Последние запросы</h2>
+                <button class="btn btn-link" data-goto="logs">Весь журнал →</button>
+            </div>
+            <div class="table-wrap">
+                <table class="table table-compact">
+                    <thead>
+                    <tr><th>Время</th><th>Модель</th><th class="num">Токены</th><th class="num">₽</th><th class="num">мс</th><th></th></tr>
+                    </thead>
+                    <tbody id="recentBody">
+                    <tr><td colspan="6" class="empty">Загрузка…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= КЛЮЧИ ================= -->
+<section class="tab-panel" id="tab-tokens">
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h2>API-ключи</h2>
+                <p class="muted">Один ключ = один проект. Можно ограничить расход и отключить в любой момент.</p>
+            </div>
+            <button class="btn btn-primary" id="btnNewToken">Создать ключ</button>
+        </div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Название</th><th>Ключ</th><th class="num">Лимит</th><th class="num">Израсходовано</th>
+                    <th>Статус</th><th>Создан</th><th></th>
+                </tr>
+                </thead>
+                <tbody id="tokensBody">
+                <tr><td colspan="7" class="empty">Загрузка…</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card note-card">
+        <h3>Как подключиться</h3>
+        <p class="muted">API OpenAI-совместимый: достаточно поменять base URL и ключ.</p>
+        <pre class="code" id="curlSample">curl https://api.neko.dev/v1/chat/completions \
+  -H "Authorization: Bearer sk-neko-..." \
+  -H "Content-Type: application/json" \
+  -d '{"model":"gpt-4o-mini","messages":[{"role":"user","content":"привет"}]}'</pre>
+    </div>
+</section>
+
+<!-- ================= ЖУРНАЛ ================= -->
+<section class="tab-panel" id="tab-logs">
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h2>Журнал запросов</h2>
+                <p class="muted" id="logsSummary">—</p>
+            </div>
+            <div class="filters">
+                <input type="search" id="logSearch" placeholder="Поиск по модели или ключу" class="input"/>
+                <select id="logModel" class="input"><option value="">Все модели</option></select>
+                <select id="logStatus" class="input">
+                    <option value="">Все статусы</option>
+                    <option value="ok">Успешные</option>
+                    <option value="error">С ошибкой</option>
+                </select>
+                <select id="logDays" class="input">
+                    <option value="7">7 дней</option>
+                    <option value="14">14 дней</option>
+                    <option value="30" selected>30 дней</option>
+                </select>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Время</th><th>Модель</th><th>Ключ</th>
+                    <th class="num">in / out</th><th class="num">Токены</th><th class="num">₽</th>
+                    <th class="num">Задержка</th><th>Статус</th>
+                </tr>
+                </thead>
+                <tbody id="logsBody">
+                <tr><td colspan="8" class="empty">Загрузка…</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pager">
+            <button class="btn btn-ghost btn-sm" id="prevPage">← Назад</button>
+            <span class="muted" id="pageInfo">—</span>
+            <button class="btn btn-ghost btn-sm" id="nextPage">Вперёд →</button>
+        </div>
+    </div>
+</section>
+
+<!-- ================= МОДЕЛИ ================= -->
+<section class="tab-panel" id="tab-models">
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h2>Модели и цены</h2>
+                <p class="muted">Цена за 1 млн токенов. Списывается по факту запроса.</p>
+            </div>
+            <input type="search" id="modelSearch" placeholder="Поиск модели или вендора" class="input"/>
+        </div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr><th>Модель</th><th>Вендор</th><th>Тип</th><th class="num">Вход, ₽/1M</th><th class="num">Выход, ₽/1M</th><th class="num">Контекст</th></tr>
+                </thead>
+                <tbody id="modelsBody">
+                <tr><td colspan="6" class="empty">Загрузка…</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- ================= МОДАЛКА: НОВЫЙ КЛЮЧ ================= -->
+<div class="modal-backdrop" id="tokenModal" hidden>
+    <div class="modal">
+        <div class="modal-head">
+            <h2>Новый API-ключ</h2>
+            <button class="btn btn-link" id="modalClose">✕</button>
+        </div>
+        <form id="tokenForm" class="form">
+            <label class="field">
+                <span>Название</span>
+                <input type="text" id="tokenName" placeholder="например, telegram-bot" maxlength="40" required/>
+            </label>
+
+            <label class="check">
+                <input type="checkbox" id="tokenUnlimited" checked/>
+                <span>Без лимита (списывается с общего баланса)</span>
+            </label>
+
+            <label class="field" id="limitField" hidden>
+                <span>Лимит, ₽</span>
+                <input type="number" id="tokenLimit" value="100" min="1" step="1"/>
+            </label>
+
+            <div class="form-error" id="tokenError" hidden></div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-ghost" id="modalCancel">Отмена</button>
+                <button type="submit" class="btn btn-primary">Создать</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        window.__NEKO__ = {
+            user: '@User.Identity?.Name',
+            balance: @(((double)ViewBag.Balance).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))
+        };
+    </script>
+}

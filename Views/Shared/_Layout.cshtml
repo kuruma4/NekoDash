@@ -1,0 +1,81 @@
+@using System.Security.Claims
+@{
+    var email = User.Identity?.Name ?? "";
+    var display = User.FindFirst(ClaimTypes.GivenName)?.Value ?? "гость";
+    var initial = string.IsNullOrEmpty(display) ? "N" : display.Substring(0, 1).ToUpperInvariant();
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>@ViewData["Title"] · NekoAPI</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐱</text></svg>"/>
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true"/>
+    <meta name="x-api-request" content="1"/>
+</head>
+<body>
+<div class="shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="logo">🐱</span>
+            <div>
+                <div class="brand-name">NekoAPI</div>
+                <div class="brand-sub">AI API Gateway</div>
+            </div>
+        </div>
+
+        <nav class="nav" id="nav">
+            <button class="nav-item active" data-tab="overview"><span class="ico">▤</span>Дашборд</button>
+            <button class="nav-item" data-tab="tokens"><span class="ico">⚿</span>API-ключи</button>
+            <button class="nav-item" data-tab="logs"><span class="ico">≡</span>Журнал запросов</button>
+            <button class="nav-item" data-tab="models"><span class="ico">◈</span>Модели и цены</button>
+        </nav>
+
+        <div class="side-card">
+            <div class="side-card-label">Остаток квоты</div>
+            <div class="side-card-value" id="sideBalance">— ₽</div>
+            <button class="btn btn-ghost btn-sm" id="btnSimulate">+ сымитировать трафик</button>
+        </div>
+
+        <div class="side-foot">
+            <div class="user">
+                <div class="avatar">@initial</div>
+                <div class="user-meta">
+                    <div class="user-name">@display</div>
+                    <div class="user-mail">@email</div>
+                </div>
+            </div>
+            <button class="btn btn-link" id="btnLogout">Выйти</button>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <h1 id="pageTitle">Обзор</h1>
+                <p class="muted" id="pageSub">Статистика использования API</p>
+            </div>
+            <div class="topbar-actions">
+                <span class="pill pill-live"><span class="dot"></span>gateway online</span>
+                <span class="pill" id="clock"></span>
+            </div>
+        </header>
+
+        <div class="content">
+            @RenderBody()
+        </div>
+    </main>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>
+<script src="~/js/api.js" asp-append-version="true"></script>
+<script src="~/js/ui.js" asp-append-version="true"></script>
+<script src="~/js/overview.js" asp-append-version="true"></script>
+<script src="~/js/tokens.js" asp-append-version="true"></script>
+<script src="~/js/logs.js" asp-append-version="true"></script>
+<script src="~/js/models.js" asp-append-version="true"></script>
+<script src="~/js/app.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
